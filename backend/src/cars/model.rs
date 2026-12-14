@@ -27,4 +27,3 @@ pub struct UpdateCar {
     pub price: i64,
     pub sold: bool,
 }
-
