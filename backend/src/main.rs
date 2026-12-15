@@ -1,3 +1,4 @@
+mod auth;
 mod cars;
 mod error;
 mod routes;
@@ -11,6 +12,19 @@ async fn main() {
         .await
         .expect("gagal connect to database");
     sqlx::migrate!().run(&pool).await.expect("migrasi gagal");
+
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() == 4 && args[1] == "create-admin" {
+        let hash = auth::password::hash_password(&args[3]).expect("gagal hash password");
+        sqlx::query("INSERT INTO users (email, password_hash) VALUES ($1, $2)")
+            .bind(&args[2])
+            .bind(&hash)
+            .execute(&pool)
+            .await
+            .expect("gagal membuat admin");
+        println!("Admin {} dibuat", args[2]);
+        return;
+    }
 
     let app = routes::create_router(pool);
 

@@ -8,6 +8,7 @@ use serde_json::json;
 pub enum AppError {
     NotFound,
     BadRequest(String),
+    Unauthorized,
     Internal(String),
 }
 
@@ -16,6 +17,10 @@ impl IntoResponse for AppError {
         let (status, message) = match self {
             AppError::NotFound => (StatusCode::NOT_FOUND, "data tidak ditemukan".to_string()),
             AppError::BadRequest(msg) => (StatusCode::BAD_REQUEST, msg),
+            AppError::Unauthorized => (
+                StatusCode::UNAUTHORIZED,
+                "email atau password salah".to_string(),
+            ),
             AppError::Internal(detail) => {
                 eprintln!("internal error: {detail}");
                 (
