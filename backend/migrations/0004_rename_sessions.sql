@@ -1,0 +1,1 @@
+ALTER TABLE sesseions RENAME TO sessions;
